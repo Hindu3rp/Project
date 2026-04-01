@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - MediScan AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+        }
+
+        .results-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dice-card {
+            border-color: var(--success-color);
+        }
+
+        .dice-card .metric-value {
+            color: var(--success-color);
+        }
+
+        .iou-card {
+            border-color: var(--accent-color);
+        }
+
+        .iou-card .metric-value {
+            color: var(--accent-color);
+        }
+
+        .loss-card {
+            border-color: var(--warning-color);
+        }
+
+        .loss-card .metric-value {
+            color: var(--warning-color);
+        }
+
+        .image-card {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .image-card img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-label {
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.5rem;
+        }
+
+        .image-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 8;
+        }
+
+        .circle-progress {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            animation: progress 1s ease-out forwards;
+        }
+
+        @keyframes progress {
+            to {
+                stroke-dashoffset: var(--progress);
+            }
+        }
+
+        .analysis-summary {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .btn-action {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .quality-badge {
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .badge-excellent {
+            background: #d1fae5;
+            color: var(--success-color);
+        }
+
+        .badge-good {
+            background: #dbeafe;
+            color: var(--primary-color);
+        }
+
+        .badge-fair {
+            background: #fef3c7;
+            color: var(--warning-color);
+        }
+
+        .badge-poor {
+            background: #fee2e2;
+            color: var(--danger-color);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        .status-complete {
+            background: #d1fae5;
+            color: var(--success-color);
+        }
+
+        .status-processing {
+            background: #fef3c7;
+            color: var(--warning-color);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            margin: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.25rem;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-color);
+        }
+
+        .timeline-item.completed::before {
+            background: var(--success-color);
+        }
+
+        .download-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .download-btn {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border: 2px dashed #e2e8f0;
+            border-radius: 10px;
+            color: #64748b;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+
+        .download-btn:hover {
+            background: white;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .metric-value {
+                font-size: 2rem;
+            }
+            .download-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand">
+                <i class="fas fa-brain me-2"></i>MediScan AI
+            </a>
+            <div class="d-flex align-items-center">
+                <a href="/upload" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-plus me-1"></i> New Analysis
+                </a>
+
+                <li class="nav-item">
+                        <a class="nav-link nav-link-custom active" href="/graph">
+                            <i class="fas fa-chart-bar me-1"></i>Analytics
+                        </a>
+                    </li>
+                <a href="/logout" class="btn btn-primary">
+                    <i class="fas fa-home me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="results-container">
+        <!-- Header -->
+        <div class="results-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2><i class="fas fa-chart-line me-2"></i>Analysis Complete</h2>
+                    <p class="mb-0">Medical image segmentation results using Attention U-Net model</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="status-indicator status-complete">
+                        <i class="fas fa-check-circle me-2"></i>Analysis Complete
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="metric-card dice-card">
+                    <div class="metric-value">
+                        {% if dice %}{{ dice }}{% else %}0.00{% endif %}
+                    </div>
+                    <div class="metric-label">Dice Coefficient</div>
+                    <div class="mt-3">
+                        {% if dice and dice|float >= 0.9 %}
+                        <span class="quality-badge badge-excellent">Excellent</span>
+                        {% elif dice and dice|float >= 0.8 %}
+                        <span class="quality-badge badge-good">Good</span>
+                        {% elif dice and dice|float >= 0.7 %}
+                        <span class="quality-badge badge-fair">Fair</span>
+                        {% elif dice %}
+                        <span class="quality-badge badge-poor">Needs Review</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-card iou-card">
+                    <div class="metric-value">
+                        {% if iou %}{{ iou }}{% else %}0.00{% endif %}
+                    </div>
+                    <div class="metric-label">IoU Score</div>
+                    <div class="mt-3">
+                        {% if iou and iou|float >= 0.85 %}
+                        <span class="quality-badge badge-excellent">High Accuracy</span>
+                        {% elif iou and iou|float >= 0.75 %}
+                        <span class="quality-badge badge-good">Good Accuracy</span>
+                        {% elif iou %}
+                        <span class="quality-badge badge-fair">Moderate Accuracy</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-card loss-card">
+                    <div class="metric-value">
+                        {% if loss %}{{ loss }}{% else %}0.00{% endif %}
+                    </div>
+                    <div class="metric-label">Loss Value</div>
+                    <div class="mt-3">
+                        {% if loss and loss|float <= 0.3 %}
+                        <span class="quality-badge badge-excellent">Low Loss</span>
+                        {% elif loss and loss|float <= 0.5 %}
+                        <span class="quality-badge badge-good">Acceptable</span>
+                        {% elif loss %}
+                        <span class="quality-badge badge-fair">High Loss</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Images Comparison -->
+        {% if overlay %}
+        <div class="results-card">
+            <h4 class="mb-4"><i class="fas fa-images me-2"></i>Visual Results</h4>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="image-card">
+                        <img src="{{ original }}" alt="Original Image">
+                        <div class="image-label">Original Image</div>
+                       
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="image-card">
+                        <img src="{{ mask }}" alt="Segmentation Mask">
+                        <div class="image-label">Segmentation Mask</div>
+                       
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="image-card">
+                        <img src="{{ overlay }}" alt="Overlay Result">
+                        <div class="image-label">Overlay Visualization</div>
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+      
+                </div>
+            </div>
+        </div>
+
+       
+        </div>
+
+       
+    </div>
+
+    <script>
+        // Set current date
+        const now = new Date();
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+        
+        // Set timestamp
+        const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        document.getElementById('timestamp').textContent = now.toLocaleTimeString('en-US', timeOptions);
+
+        // Animate progress rings
+        function animateProgressRings() {
+            const diceValue = parseFloat("{{ dice }}" || 0);
+            const iouValue = parseFloat("{{ iou }}" || 0);
+            const lossValue = parseFloat("{{ loss }}" || 0);
+            
+            // Calculate progress values (0-314 for circumference)
+            const diceProgress = 314 * (1 - diceValue);
+            const iouProgress = 314 * (1 - iouValue);
+            const lossProgress = 314 * (lossValue / 2); // Normalize loss to 0-2 range
+            
+            // Apply to CSS variables
+            document.documentElement.style.setProperty('--dice-progress', diceProgress);
+            document.documentElement.style.setProperty('--iou-progress', iouProgress);
+            document.documentElement.style.setProperty('--loss-progress', lossProgress);
+        }
+
+        // Download image function
+        function downloadImage(type) {
+            let url;
+            switch(type) {
+                case 'original':
+                    url = "{{ original }}";
+                    break;
+                case 'mask':
+                    url = "{{ mask }}";
+                    break;
+                case 'overlay':
+                    url = "{{ overlay }}";
+                    break;
+            }
+            
+            // Create temporary link
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `mediscan_${type}_${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Show download confirmation
+            alert(`Download started: ${type} image`);
+            return false;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            animateProgressRings();
+            
+            // Add subtle animation to metric cards
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+
+        // Auto-scroll to top on page load
+        window.onload = function() {
+            window.scrollTo(0, 0);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colonoscopy Analysis Dashboard</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1a73e8;
+            --secondary-blue: #4285f4;
+            --accent-blue: #8ab4f8;
+            --dark-blue: #0d47a1;
+            --light-blue: #e8f0fe;
+            --medical-green: #34a853;
+            --medical-red: #ea4335;
+            --medical-yellow: #fbbc05;
+            --gray-bg: #f8f9fa;
+            --dark-text: #202124;
+            --light-text: #5f6368;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark-text);
+            padding-top: 80px;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .medical-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .nav-brand {
+            color: var(--primary-blue);
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-brand i {
+            margin-right: 10px;
+            font-size: 2rem;
+            background: linear-gradient(45deg, var(--primary-blue), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-link-custom {
+            color: var(--dark-text) !important;
+            font-weight: 500;
+            margin: 0 10px;
+            padding: 10px 20px !important;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link-custom:hover, .nav-link-custom.active {
+            background: var(--light-blue);
+            color: var(--primary-blue) !important;
+            transform: translateY(-2px);
+        }
+        
+        .page-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .page-title h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .page-title p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .graph-container {
+            padding: 25px;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .graph-container:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .graph-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-blue);
+        }
+        
+        .graph-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .graph-icon.analysis {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+        }
+        
+        .graph-icon.count {
+            background: linear-gradient(135deg, var(--medical-green), #34d399);
+        }
+        
+        .graph-icon.model {
+            background: linear-gradient(135deg, var(--medical-red), #f87171);
+        }
+        
+        .graph-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin: 0;
+        }
+        
+        .graph-subtitle {
+            color: var(--light-text);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .graph-image {
+            width: 100%;
+            height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+            padding: 10px;
+            background: var(--gray-bg);
+            transition: transform 0.3s ease;
+        }
+        
+        .graph-image:hover {
+            transform: scale(1.02);
+        }
+        
+        .metrics-card {
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 20px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .info-box {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        .info-title {
+            color: var(--primary-blue);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-title i {
+            margin-right: 10px;
+        }
+        
+        .footer {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px 20px 0 0;
+            padding: 30px 0;
+            margin-top: 50px;
+            text-align: center;
+            color: var(--light-text);
+        }
+        
+        .badge-custom {
+            background: var(--light-blue);
+            color: var(--primary-blue);
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: 500;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .page-title h1 {
+                font-size: 2.5rem;
+            }
+            
+            .graph-image {
+                height: 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .page-title h1 {
+                font-size: 2rem;
+            }
+            
+            .page-title p {
+                font-size: 1rem;
+            }
+            
+            .graph-image {
+                height: 200px;
+            }
+            
+            .metric-value {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            body {
+                padding-top: 70px;
+            }
+            
+            .glass-card {
+                padding: 20px;
+            }
+            
+            .graph-container {
+                padding: 20px;
+            }
+            
+            .graph-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg medical-navbar">
+        <div class="container">
+            <a class="navbar-brand nav-brand" href="/upload">
+                <i class="fas fa-microscope"></i> MediScan AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="/upload">
+                            <i class="fas fa-home me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom active" href="graph.html">
+                            <i class="fas fa-chart-bar me-1"></i> Analytics
+                        </a>
+                    </li>
+                  
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Title -->
+    <div class="container">
+        <div class="page-title animate__animated animate__fadeIn">
+            <h1>Colonoscopy Analysis Dashboard</h1>
+            <p>Advanced visualization of medical image segmentation metrics and model performance indicators</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Count Plot Section -->
+        {% if img %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="glass-card fade-in">
+                    <div class="graph-header">
+                        <div class="graph-icon count">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div>
+                            <h3 class="graph-title">Distribution Analysis</h3>
+                            <p class="graph-subtitle">Count plot showing data distribution for {{col}}</p>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <img src="{{img}}" class="graph-image" alt="Count Plot">
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="metric-item">
+                                <div class="metric-value">256×256</div>
+                                <div class="metric-label">Image Resolution</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="metric-item">
+                                <div class="metric-value">U-Net</div>
+                                <div class="metric-label">Model Architecture</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="metric-item">
+                                <div class="metric-value">94%</div>
+                                <div class="metric-label">Avg. Accuracy</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Graphs Row 1 - Show first 3 graphs -->
+        <div class="row mb-4">
+            {% if images and images|length > 0 %}
+                {% for i in range(3) %}
+                    {% if i < images|length %}
+                    <div class="col-lg-4 col-md-6 mb-4 fade-in delay-{{i+1}}">
+                        <div class="graph-container">
+                            <div class="graph-header">
+                                <div class="graph-icon analysis">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div>
+                                    <h4 class="graph-title">Analysis {{i+1}}</h4>
+                                    <p class="graph-subtitle">Performance metric visualization</p>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <img src="{{images[i]}}" class="graph-image" alt="Analysis Graph {{i+1}}">
+                            </div>
+                            <div class="mt-3">
+                                {% if content and i < content|length %}
+                                <h6>{{content[i]}}</h6>
+                                {% else %}
+                                <h6>Model Performance Metrics</h6>
+                                {% endif %}
+                               
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+            <div class="col-12 text-center">
+                <div class="glass-card">
+                    <div class="graph-header">
+                        <div class="graph-icon model">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <h3 class="graph-title">No Analysis Data Available</h3>
+                            <p class="graph-subtitle">Please upload images for analysis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Additional Graphs Row 2 (if more than 3 images) -->
+        {% if images and images|length > 3 %}
+        <div class="row mb-4">
+            {% for i in range(3, 6) %}
+                {% if i < images|length %}
+                <div class="col-lg-4 col-md-6 mb-4 fade-in delay-{{i-2}}">
+                    <div class="graph-container">
+                        <div class="graph-header">
+                            <div class="graph-icon model">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div>
+                                <h4 class="graph-title">Model {{i-2}}</h4>
+                                <p class="graph-subtitle">Advanced segmentation analysis</p>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <img src="{{images[i]}}" class="graph-image" alt="Model Graph {{i-2}}">
+                        </div>
+                        <div class="mt-3">
+                            {% if content and i < content|length %}
+                            <h6>{{content[i]}}</h6>
+                            {% else %}
+                            <h6>Deep Learning Metrics</h6>
+                            {% endif %}
+                           
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+       
+        </div>
+    </div>
+
+   
+   
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Add animation on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+            
+            // Add scroll animation
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all graph containers
+            document.querySelectorAll('.graph-container, .info-box, .metrics-card').forEach(el => {
+                observer.observe(el);
+            });
+            
+            // Navbar scroll effect
+            window.addEventListener('scroll', function() {
+                const navbar = document.querySelector('.medical-navbar');
+                if (window.scrollY > 50) {
+                    navbar.style.boxShadow = '0 5px 25px rgba(0, 0, 0, 0.15)';
+                } else {
+                    navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
+                }
+            });
+            
+            // Auto-resize graph images for better fit
+            function resizeGraphImages() {
+                const graphImages = document.querySelectorAll('.graph-image');
+                graphImages.forEach(img => {
+                    const container = img.parentElement;
+                    const containerWidth = container.offsetWidth;
+                    const imgNaturalWidth = img.naturalWidth;
+                    const imgNaturalHeight = img.naturalHeight;
+                    
+                    // Calculate optimal height based on container width
+                    if (imgNaturalWidth > 0 && imgNaturalHeight > 0) {
+                        const aspectRatio = imgNaturalHeight / imgNaturalWidth;
+                        const optimalHeight = containerWidth * aspectRatio;
+                        
+                        // Set height between 250px and 350px
+                        img.style.height = Math.min(Math.max(optimalHeight, 250), 350) + 'px';
+                    }
+                });
+            }
+            
+            // Resize images when window loads and resizes
+            window.addEventListener('load', resizeGraphImages);
+            window.addEventListener('resize', resizeGraphImages);
+            
+            // Add hover effect to graph cards
+            const graphContainers = document.querySelectorAll('.graph-container');
+            graphContainers.forEach(container => {
+                container.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                
+                container.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
